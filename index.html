@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Calculadora para Dobra</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family: Arial, sans-serif;
+  background:#0f172a;
+  color:#f1f5f9;
+  padding:20px;
+}
+
+.container{
+  max-width:1100px;
+  margin:auto;
+}
+
+.header{
+  background:linear-gradient(135deg,#1e3a8a,#111827);
+  padding:25px;
+  border-radius:22px;
+  margin-bottom:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+.header h1{
+  font-size:32px;
+  margin-bottom:8px;
+}
+
+.header p{
+  color:#cbd5e1;
+  font-size:14px;
+}
+
+.menu{
+  display:flex;
+  gap:12px;
+  margin-top:25px;
+  flex-wrap:wrap;
+}
+
+.menu button{
+  background:#1e293b;
+  border:none;
+  color:#cbd5e1;
+  padding:14px 22px;
+  border-radius:14px;
+  cursor:pointer;
+  font-size:14px;
+  transition:0.3s;
+  border:1px solid #334155;
+}
+
+.menu button:hover{
+  background:#334155;
+}
+
+.menu button.active{
+  background:#2563eb;
+  color:white;
+  border:1px solid #60a5fa;
+  box-shadow:0 0 20px rgba(37,99,235,0.4);
+}
+
+/* Cards menores - principal melhoria */
+.card{
+  background:#111827;
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.35);
+  border:1px solid #1e293b;
+  max-width: 550px;
+  margin: 0 auto 20px auto;
+}
+
+.card h2{
+  margin-bottom:16px;
+  font-size:20px;
+  color:#f8fafc;
+}
+
+.campo{
+  margin-bottom:14px;
+}
+
+label{
+  display:block;
+  margin-bottom:6px;
+  color:#e2e8f0;
+  font-weight:bold;
+  font-size:13px;
+}
+
+input,
+select{
+  width:100%;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #334155;
+  background:#1e293b;
+  color:#f8fafc;
+  font-size:14px;
+}
+
+input:focus,
+select:focus{
+  outline:none;
+  border:1px solid #3b82f6;
+  box-shadow:0 0 10px rgba(59,130,246,0.4);
+}
+
+/* Resultados mais compactos */
+.resultado{
+  background:#1e293b;
+  border-radius:14px;
+  padding:12px;
+  margin-top:12px;
+  border:1px solid #334155;
+}
+
+.resultado h3{
+  font-size:12px;
+  color:#94a3b8;
+  margin-bottom:5px;
+}
+
+.resultado p{
+  font-size:24px;
+  font-weight:bold;
+  color:#f8fafc;
+}
+
+/* Grid para múltiplos resultados */
+.resultados-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.resultados-grid .resultado {
+  margin-top: 0;
+}
+
+.formula{
+  margin-top:16px;
+  color:#94a3b8;
+  font-size:11px;
+  line-height:18px;
+  padding:8px;
+  background:#0f172a;
+  border-radius:10px;
+  text-align:center;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:18px;
+}
+
+th{
+  background:#1e40af;
+  color:white;
+  padding:14px;
+  text-align:left;
+  font-size:14px;
+}
+
+td{
+  padding:14px;
+  border-bottom:1px solid #334155;
+  color:#e2e8f0;
+  font-size:14px;
+}
+
+.hidden{
+  display:none;
+}
+
+/* Tabela de materiais centralizada */
+.card:last-child {
+  max-width: 100%;
+}
+
+@media(max-width:700px){
+
+  .header h1{
+    font-size:24px;
+  }
+
+  .resultado p{
+    font-size:20px;
+  }
+  
+  .resultados-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  
+  .card {
+    max-width: 100%;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+
+    <h1>Calculadora de Dobra</h1>
+    <p>Cálculos para dobradeiras hidráulicas</p>
+
+    <div class="menu">
+      <button id="btnTon" class="active" onclick="mostrarMenu('tonelagem')">
+        Cálculo de Tonelagem
+      </button>
+
+      <button id="btnEsp" onclick="mostrarMenu('espessura')">
+        Cálculo de Espessura
+      </button>
+    </div>
+
+  </div>
+
+  <!-- TONELAGEM - Mais compacto -->
+  <div class="card" id="menuTonelagem">
+
+    <h2>Tonelagem de Dobra</h2>
+
+    <div class="campo">
+      <label>Material</label>
+
+      <select id="material">
+        <option value="48">Aço 1020 - 48 Kgf/mm²</option>
+        <option value="50">A-36 - 50 Kgf/mm²</option>
+        <option value="59">Aço 1040 - 59 Kgf/mm²</option>
+        <option value="70" selected>Inox - 70 Kgf/mm²</option>
+        <option value="39">Alumínio - 39 Kgf/mm²</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label>Espessura (mm)</label>
+      <input type="number" id="tonEsp" value="3.75">
+    </div>
+
+    <div class="campo">
+      <label>Comprimento (m)</label>
+      <input type="number" id="tonComp" value="2.5">
+    </div>
+
+    <div class="campo">
+      <label>Canal V (mm)</label>
+      <input type="number" id="tonCanal" value="40">
+    </div>
+
+    <!-- Resultados em grid para economizar espaço -->
+    <div class="resultados-grid">
+      <div class="resultado">
+        <h3>Tonelagem Necessária</h3>
+        <p id="resultadoTon">0 ton</p>
+      </div>
+
+      <div class="resultado">
+        <h3>Raio Interno</h3>
+        <p id="raioTon">0 mm</p>
+      </div>
+
+      <div class="resultado">
+        <h3>Bordo Mínimo</h3>
+        <p id="bordoTon">0 mm</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      📐 Fórmula: T = (1.42 × Comprimento × Material × Espessura²) ÷ Canal
+    </div>
+
+  </div>
+
+  <!-- ESPESSURA - Mais compacto -->
+  <div class="card hidden" id="menuEspessura">
+
+    <h2>Espessura Máxima</h2>
+
+    <div class="campo">
+      <label>Material</label>
+
+      <select id="materialEsp">
+        <option value="48">Aço 1020 - 48 Kgf/mm²</option>
+        <option value="50">A-36 - 50 Kgf/mm²</option>
+        <option value="59">Aço 1040 - 59 Kgf/mm²</option>
+        <option value="70" selected>Inox - 70 Kgf/mm²</option>
+        <option value="39">Alumínio - 39 Kgf/mm²</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label>Tonelagem (ton)</label>
+      <input type="number" id="espTon" value="135">
+    </div>
+
+    <div class="campo">
+      <label>Comprimento (m)</label>
+      <input type="number" id="espComp" value="3">
+    </div>
+
+    <div class="campo">
+      <label>Canal V (mm)</label>
+      <input type="number" id="espCanal" value="62">
+    </div>
+
+    <div class="resultado">
+      <h3>Espessura Máxima</h3>
+      <p id="resultadoEsp">0 mm</p>
+    </div>
+
+    <div class="formula">
+      📐 Fórmula: E = √((Tonelagem × Canal) ÷ (1.42 × Comprimento × Material))
+    </div>
+
+  </div>
+
+  <!-- TABELA -->
+  <div class="card" style="margin-top:22px;">
+
+    <h2>Tabela de Materiais</h2>
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Material</th>
+          <th>Resistência</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr>
+          <td>Aço 1020</td>
+          <td>48 Kgf/mm²</td>
+        </tr>
+
+        <tr>
+          <td>A-36</td>
+          <td>50 Kgf/mm²</td>
+        </tr>
+
+        <tr>
+          <td>Aço 1040</td>
+          <td>59 Kgf/mm²</td>
+        </tr>
+
+        <tr>
+          <td>Inox</td>
+          <td>70 Kgf/mm²</td>
+        </tr>
+
+        <tr>
+          <td>Alumínio</td>
+          <td>39 Kgf/mm²</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+<script>
+
+function mostrarMenu(tipo){
+
+  const menuTon = document.getElementById('menuTonelagem');
+  const menuEsp = document.getElementById('menuEspessura');
+
+  const btnTon = document.getElementById('btnTon');
+  const btnEsp = document.getElementById('btnEsp');
+
+  if(tipo === 'tonelagem'){
+
+    menuTon.classList.remove('hidden');
+    menuEsp.classList.add('hidden');
+
+    btnTon.classList.add('active');
+    btnEsp.classList.remove('active');
+
+  }else{
+
+    menuEsp.classList.remove('hidden');
+    menuTon.classList.add('hidden');
+
+    btnEsp.classList.add('active');
+    btnTon.classList.remove('active');
+  }
+
+}
+
+function calcularTonelagem(){
+
+  const material =
+  parseFloat(document.getElementById('material').value);
+
+  const esp =
+  parseFloat(document.getElementById('tonEsp').value);
+
+  const comp =
+  parseFloat(document.getElementById('tonComp').value);
+
+  const canal =
+  parseFloat(document.getElementById('tonCanal').value);
+
+  const tonelagem =
+  (1.42 * comp * material * Math.pow(esp,2)) / canal;
+
+  const raio =
+  canal / 6.4;
+
+  const bordo =
+  canal * 0.7;
+
+  document.getElementById('resultadoTon').innerHTML =
+  tonelagem.toFixed(2) + ' ton';
+
+  document.getElementById('raioTon').innerHTML =
+  raio.toFixed(2) + ' mm';
+
+  document.getElementById('bordoTon').innerHTML =
+  bordo.toFixed(2) + ' mm';
+
+}
+
+function calcularEspessura(){
+
+  const material =
+  parseFloat(document.getElementById('materialEsp').value);
+
+  const ton =
+  parseFloat(document.getElementById('espTon').value);
+
+  const comp =
+  parseFloat(document.getElementById('espComp').value);
+
+  const canal =
+  parseFloat(document.getElementById('espCanal').value);
+
+  const espessura =
+  Math.sqrt((ton * canal) / (1.42 * comp * material));
+
+  document.getElementById('resultadoEsp').innerHTML =
+  espessura.toFixed(2) + ' mm';
+
+}
+
+function atualizar(){
+
+  calcularTonelagem();
+  calcularEspessura();
+
+}
+
+window.onload = atualizar;
+
+document.querySelectorAll('input, select').forEach(item => {
+  item.addEventListener('input', atualizar);
+});
+
+</script>
+
+</body>
+</html>
